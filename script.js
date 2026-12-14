@@ -1,35 +1,25 @@
-const BIBTEX_TEXT = `@inproceedings{
-zhiren2026learning,
-title={Learning Human Habits with Rule-Guided Active Inference},
-author={GONG ZHIREN and Chao Yang and Wendi Ren and Shuang Li},
-booktitle={The Fourteenth International Conference on Learning Representations},
-year={2026},
-url={https://openreview.net/forum?id=FZXwkBH6s7}
-}`;
-
-async function copyTextWithFeedback(button, text, success = "Copied") {
-  if (!button) return;
-  const original = button.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = success;
-  } catch (_) {
-    button.textContent = "Copy failed";
-  }
-  setTimeout(() => {
-    button.textContent = original;
-  }, 1400);
-}
-
 function initCitationButtons() {
-  const heroBtn = document.getElementById("copyCiteHero");
-  const bibBtn = document.getElementById("copyBib");
   const bib = document.getElementById("bib");
-  if (heroBtn) {
-    heroBtn.addEventListener("click", () => copyTextWithFeedback(heroBtn, BIBTEX_TEXT, "Citation copied"));
-  }
-  if (bibBtn && bib) {
-    bibBtn.addEventListener("click", () => copyTextWithFeedback(bibBtn, bib.innerText, "Copied"));
+  if (!bib) return;
+  for (const button of document.querySelectorAll("#copyCiteHero, #copyBib")) {
+    const label = button.textContent;
+    let timer;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(bib.textContent.trim());
+        button.textContent = "Copied";
+      } catch {
+        bib.scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.selectNodeContents(bib);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Select and copy";
+      }
+      timer = setTimeout(() => { button.textContent = label; }, 1800);
+    });
   }
 }
 
